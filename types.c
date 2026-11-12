@@ -19,6 +19,8 @@ Type *type_list_int       = &_list_int;
 Type *type_list_double    = &_list_double;
 Type *type_list_boolean   = &_list_boolean;
 
+CoercionMode coercion_mode = MODE_NON_COERCITIF;
+
 
 const char *type_to_string(Type *t) {
 
@@ -112,6 +114,9 @@ Type* type_merger(Type *a, Type *b) {
     /* Preserve identical types. */
     } else if (type_equal(a, b)) {
         rep = a;
+    }
+    else if (coercion_mode == MODE_NON_COERCITIF) {
+        rep = type_error;
 
     /* Promote mixed numeric types to double. */
     } else if ((type_equal(a, type_int) && type_equal(b, type_double)) ||

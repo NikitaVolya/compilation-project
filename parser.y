@@ -1,6 +1,7 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <getopt.h>
 
 #include "ast.h"
 #include "sym_table.h"
@@ -197,7 +198,6 @@ arg_list
 
 %%
 
-
 void yyerror(const char *s) {
     if (lexical_error_occurred) {
         return;
@@ -218,10 +218,79 @@ void yyerror(const char *s) {
     }
 }
 
+/**
+ * @brief Prints command-line usage information.
+ * @param program Program executable name.
+ */
+static void print_usage(const char *program) {
+    printf("Usage : %s [OPTIONS]\n", program);
+    printf("\nOptions :\n");
+    printf("  -c, --coercitif       Active la conversion implicite des types\n");
+    printf("  -n, --non-coercitif   Désactive la conversion implicite des types (défaut)\n");
+    printf("  -h, --help            Affiche cette aide\n");
+}
 
-int main() {
+/**
+ * @brief Parses command-line arguments and configures coercion mode.
+ * @param argc Number of command-line arguments.
+ * @param argv Command-line argument array.
+ * @return 0 to start the interpreter, 1 for help, -1 on error.
+ */
+static int parse_arguments(int argc, char **argv) {
+    static const struct option long_options[] = {
+        {"coercitif",     no_argument, NULL, 'c'},
+        {"non-coercitif", no_argument, NULL, 'n'},
+        {"help",          no_argument, NULL, 'h'},
+        {NULL,            0,           NULL,  0 }
+    };
+
+    int opt;
+
+    coercion_mode = MODE_COERCITIF;
+
+    while ((opt = getopt_long(argc, argv, "cnh", long_options, NULL)) != -1) {
+        switch (opt) {
+            case 'c':
+                coercion_mode = MODE_COERCITIF;
+                break;
+
+            case 'n':
+                coercion_mode = MODE_NON_COERCITIF;
+                break;
+
+            case 'h':
+                print_usage(argv[0]);
+                return 1;
+
+            default:
+                print_usage(argv[0]);
+                return -1;
+        }
+    }
+
+    if (optind < argc) {
+        fprintf(stderr, "Argument inattendu : %s\n", argv[optind]);
+        print_usage(argv[0]);
+        return -1;
+    }
+
+    return 0;
+}
+
+
+int main(int argc, char **argv) {
     char input[4096];
     int r = 0;
+
+    int arg_result = parse_arguments(argc, argv);
+
+    if (arg_result == 1) {
+        return EXIT_SUCCESS;
+    }
+
+    if (arg_result == -1) {
+        return EXIT_FAILURE;
+    }
 
     root_table = create_table(NULL);
     cur_table = root_table;

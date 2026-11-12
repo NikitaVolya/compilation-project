@@ -1,6 +1,7 @@
 #include"typecheck.h"
 
 
+
 /** @brief Checks whether an operator is logical (and, or). */
 int is_logic_operator(const char *op) {
     return !strcmp(op, "and") || !strcmp(op, "or");
@@ -143,10 +144,21 @@ Type* typecheck_basicop_args(ASTNode *args, SymTable *cur) {
 
             merged = type_merger(rep, args->type);
 
-            if (type_equal(merged, type_error)) {
+            if (type_equal(merged, type_error) &&
+                !type_equal(rep, type_error) &&
+                !type_equal(args->type, type_error)) {
 
-                if (!type_equal(rep, type_error) &&
-                    !type_equal(args->type, type_error)) {
+                if (coercion_mode == MODE_NON_COERCITIF) {
+                    report_error(
+                        ERROR_SEMANTIC,
+                        args->row,
+                        args->col,
+                        "Les types %s et %s ne peuvent pas être mélangés "
+                        "en mode non-coercitif",
+                        type_to_string(rep),
+                        type_to_string(args->type)
+                    );
+                } else {
 
                     report_error(
                         ERROR_SEMANTIC,

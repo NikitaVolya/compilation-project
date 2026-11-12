@@ -9,6 +9,8 @@
 #include "ast.h"
 #include "errors.h"
 
+
+
 /**
  * @brief Performs semantic type checking on an AST node.
  * @param a AST node to analyze.

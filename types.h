@@ -6,6 +6,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef enum {
+    MODE_NON_COERCITIF,
+    MODE_COERCITIF
+} CoercionMode;
+
+extern CoercionMode coercion_mode;
+
 /**
  * @brief Supported types in the language.
  */
