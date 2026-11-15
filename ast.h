@@ -3,6 +3,7 @@
 #define AST_H
 
 #include "sym_table.h"
+#include "environment.h"
 
 /**
  * @brief Types of Abstract Syntax Tree (AST) nodes.
@@ -26,12 +27,17 @@ typedef struct ASTNode {
     NodeKind kind;                    /**< Type of the node. */
     Type *type;
     int row, col;
+    Value value;
 
     union {
         int num;                      /**< Integer literal. */
-        char *id;                     /**< Identifier name. */
         double decimal;               /**< Decimal literal. */
         int boolean;                  /**< Boolean literal. */
+
+        struct {
+            char *name;
+            int alias;
+        } id;
 
                                       /** @brief System function call. */
         struct {
@@ -54,6 +60,7 @@ typedef struct ASTNode {
                                       /** @brief Variable assignment. */
         struct {
             char *id;                 /**< Target identifier. */
+            int alias;
             struct ASTNode *e;        /**< Assigned expression. */
             SymFormat format;         /**< Symbol format. */
         } assign;

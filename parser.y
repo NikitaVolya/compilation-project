@@ -6,6 +6,7 @@
 #include "ast.h"
 #include "sym_table.h"
 #include "typecheck.h"
+#include "eval.h"
 #include "errors.h"
 
 typedef struct yy_buffer_state *YY_BUFFER_STATE;
@@ -21,6 +22,8 @@ int quit_flag = 0;
 
 static SymTable *root_table;
 static SymTable *cur_table; 
+
+static Env *root_env;
 
 extern int yylineno;
 extern int token_column;
@@ -69,6 +72,8 @@ program
         typecheck(root, root_table);
         if (!type_equal(root->type, type_error)) {
             afficheAST(root);
+            eval(root, root_env);
+            result_output(root, root_env);
         }
         freeAST(root);
     }
@@ -295,6 +300,8 @@ int main(int argc, char **argv) {
     root_table = create_table(NULL);
     cur_table = root_table;
 
+    root_env = create_env(NULL);
+
     while (!quit_flag) {
         printf(">>> ");
         fflush(stdout);
@@ -316,6 +323,7 @@ int main(int argc, char **argv) {
     }
 
     free_table(root_table);
+    destroy_env(root_env);
 
     return r;
 }

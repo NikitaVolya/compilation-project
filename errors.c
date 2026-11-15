@@ -21,7 +21,7 @@ void report_error(ErrorCategory category,
     va_list args;
     int i;
 
-    for (i = 0; i < column + 3; i++)
+    for (i = 0; i < column + 2; i++)
         putc(' ', stderr);
     putc('^', stderr);
 

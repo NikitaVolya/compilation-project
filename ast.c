@@ -39,6 +39,7 @@ static ASTNode *newNode(NodeKind t) {
     n->next = NULL;
     n->row = 0;
     n->col = 0;
+    n->value.kind = VAL_VOID;
     
     return n;
 }
@@ -53,7 +54,8 @@ ASTNode *makeNum(int n) {
 /** @brief Creates an identifier node. */
 ASTNode *makeId(const char *x) {
     ASTNode *r = newNode(NODE_ID);
-    r->data.id = dupstr(x);
+    r->data.id.name = dupstr(x);
+    r->data.id.alias = -1;
     return r;
 }
 
@@ -100,6 +102,7 @@ ASTNode *makeBinOp(const char *op, ASTNode *g, ASTNode *d) {
 ASTNode *makeAssign(const char *id, ASTNode *e, SymFormat format) {
     ASTNode *r = newNode(NODE_ASSIGN);
     r->data.assign.id = dupstr(id);
+    r->data.assign.alias = -1;
     r->data.assign.e = e;
     r->data.assign.format = format;
     return r;
@@ -136,7 +139,8 @@ static void printNode(ASTNode *n, int d) {
             break;
 
         case NODE_ID:
-            printf("Id<%s>(%s)\n", type_to_string(n->type), n->data.id);
+            printf("Id<%s>(%s@%d)\n", type_to_string(n->type), 
+            n->data.id.name, n->data.id.alias);
             break;
 
         case NODE_DECIMAL:
@@ -171,7 +175,10 @@ static void printNode(ASTNode *n, int d) {
                 case TYPECONST_SYM: printf("typeconst "); break;
                 default: break;
             }
-            printf("Assign<%s>(%s)\n", type_to_string(n->type), n->data.assign.id);
+            printf("Assign<%s>(%s@%d)\n", 
+                type_to_string(n->type), 
+                n->data.assign.id,
+                n->data.assign.alias);
             printNode(n->data.assign.e, d + 1);
             break;
 
@@ -200,7 +207,7 @@ void freeAST(ASTNode *n) {
 
         switch (n->kind) {
         case NODE_ID:
-            free(n->data.id);
+            free(n->data.id.name);
             break;
 
         case NODE_SYSFUNC:
@@ -225,6 +232,15 @@ void freeAST(ASTNode *n) {
             break;
 
         case NODE_LIST:
+            switch (n->value.kind) {
+                case VAL_LIST_INT:
+                case VAL_LIST_DOUBLE:
+                case VAL_LIST_BOOLEAN:
+                    free(n->value.data.list.elements);
+                    break;
+                default:
+                    break;
+            }
             freeAST(n->data.list.elements);
             break;
 

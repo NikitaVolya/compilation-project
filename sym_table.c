@@ -1,5 +1,7 @@
 #include "sym_table.h"
 
+static int globalAlias = 0;
+
 static char *dupstr(const char *s) {
     char *r = (char *) malloc(strlen(s) + 1);
     if (!r) { 
@@ -20,6 +22,7 @@ SymEntry* create_sym_entry(const char *name, SymFormat format, Type* type) {
     }
 
     rep->name = dupstr(name);
+    rep->alias = globalAlias++;
     rep->format = format;
     rep->type = NULL;
     rep->next = NULL;
@@ -183,7 +186,7 @@ const char* sym_format_to_string(SymFormat format) {
     }
 }
 
-static void print_separator(size_t name_width, size_t format_width, size_t type_width) {
+static void print_separator(size_t name_width, size_t format_width, size_t alias_width, size_t type_width) {
     putchar('+');
     for (size_t i = 0; i < name_width + 2; i++)
         putchar('-');
@@ -193,21 +196,43 @@ static void print_separator(size_t name_width, size_t format_width, size_t type_
         putchar('-');
 
     putchar('+');
+    for (size_t i = 0; i < alias_width + 2; i++)
+        putchar('-');
+
+    putchar('+');
     for (size_t i = 0; i < type_width + 2; i++)
         putchar('-');
 
     puts("+");
 }
 
+int intlen(int n) {
+    int rep;
+
+    if (n == 0) {
+        rep = 1;
+    } else {
+        rep = 1;
+        while (n > 10) {
+            rep++;
+            n /= 10;
+        }
+    }
+
+    return rep;
+}
+
 void print_sym_table(SymTable *t) {
     const char *name, *type, *format;
-    size_t name_width, format_width, type_width;
+    int alias;
+    size_t name_width, format_width, alias_width, type_width;
 
     if (t == NULL)
         return;
 
     name_width = strlen(ID_HEADER);
     format_width = strlen(FORMAT_HEADER);
+    alias_width = strlen(ALIAS_HEADER);
     type_width = strlen(TYPE_HEADER);
 
     // find size of 
@@ -216,6 +241,7 @@ void print_sym_table(SymTable *t) {
 
         name = entry->name;
         format = sym_format_to_string(entry->format);
+        alias = entry->alias;
         type = type_to_string(entry->type);
 
         if (strlen(name) > name_width)
@@ -224,19 +250,23 @@ void print_sym_table(SymTable *t) {
         if (strlen(format) > format_width)
             format_width = strlen(format);
 
+        if (intlen(alias) > alias_width)
+            alias_width = intlen(alias);
+
         if (strlen(type) > type_width)
             type_width = strlen(type);
     }
 
     /* Header */
-    print_separator(name_width, format_width, type_width);
+    print_separator(name_width, format_width, alias_width, type_width);
 
-    printf("| %-*s | %-*s | %-*s |\n",
+    printf("| %-*s | %-*s | %-*s | %-*s |\n",
            (int)name_width, ID_HEADER,
            (int)format_width, FORMAT_HEADER,
+           (int)alias_width, ALIAS_HEADER,
            (int)type_width, TYPE_HEADER);
 
-    print_separator(name_width, format_width, type_width);
+    print_separator(name_width, format_width, alias_width, type_width);
 
     /* DATA */
     for (int i = 0; i < t->scope; i++) {
@@ -244,12 +274,13 @@ void print_sym_table(SymTable *t) {
              entry != NULL;
              entry = entry->next) {
 
-            printf("| %-*s | %-*s | %-*s |\n",
+            printf("| %-*s | %-*s | %-*d | %-*s |\n",
                    (int)name_width,   entry->name,
                    (int)format_width, sym_format_to_string(entry->format),
+                   (int)alias_width, entry->alias,
                    (int)type_width,   type_to_string(entry->type));
         }
     }
 
-    print_separator(name_width, format_width, type_width);
+    print_separator(name_width, format_width, alias_width, type_width);
 }

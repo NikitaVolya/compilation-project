@@ -401,9 +401,11 @@ Type* typecheck_assign(ASTNode *a, SymTable *cur) {
         rep = type_void;
 
         res = insert_symbol(cur, id, format, e->type);
+        entry = local_lookup_symbol(cur, id);
 
         switch (res) {
             case NO_ERROR:
+                a->data.assign.alias = entry->alias;
                 return a->type = type_void;
 
             case ERROR_NO_TYPE:
@@ -444,7 +446,6 @@ Type* typecheck_assign(ASTNode *a, SymTable *cur) {
                 break;
 
             case ERROR_TYPECONST_SYM_FORMAT:
-                entry = local_lookup_symbol(cur, id);
                 rep = type_error;
 
                 report_error(
@@ -531,7 +532,7 @@ Type* typecheck(ASTNode *a, SymTable *cur) {
             case NODE_LIST:    a->type = typecheck_list(a, cur);    break;
 
             case NODE_ID:
-                sym = lookup_symbol(cur, a->data.id);
+                sym = lookup_symbol(cur, a->data.id.name);
 
                 if (sym == NULL) {
                     a->type = type_error;
@@ -540,6 +541,7 @@ Type* typecheck(ASTNode *a, SymTable *cur) {
                         a->data.id);
                 } else {
                     a->type = sym->type;
+                    a->data.id.alias = sym->alias;
                 }
                 break;
 

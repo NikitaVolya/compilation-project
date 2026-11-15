@@ -9,6 +9,7 @@
 
 #define ID_HEADER "Identifiant"
 #define FORMAT_HEADER "Format"
+#define ALIAS_HEADER "Alias"
 #define TYPE_HEADER "Type"
 
 /** @brief Maximum number of symbols per table. */
@@ -28,6 +29,7 @@ typedef enum {
  */
 typedef struct SymEntry {
     char* name;            /**< Symbol identifier. */
+    int alias;
     SymFormat format;      /**< Declaration modifier. */
     Type *type;
     struct SymEntry* next; /**< Next entry in the chain. */
