@@ -63,6 +63,7 @@ typedef struct ASTNode {
             int alias;
             struct ASTNode *e;        /**< Assigned expression. */
             SymFormat format;         /**< Symbol format. */
+            Type *type;
         } assign;
 
                                       /** @brief List expression. */
@@ -98,7 +99,7 @@ ASTNode *makeBasicOp(const char *op, ASTNode *args);
 ASTNode *makeBinOp(const char *op, ASTNode *g, ASTNode *d);
 
 /** @brief Creates an assignment node. */
-ASTNode *makeAssign(const char *id, ASTNode *e, SymFormat format);
+ASTNode *makeAssign(const char *id, ASTNode *e, SymFormat format, Type *type);
 
 /** @brief Creates a list node. */
 ASTNode *makeList(ASTNode *elements);

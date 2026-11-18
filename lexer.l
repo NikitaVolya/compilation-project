@@ -37,6 +37,10 @@ ID      [a-zA-Z]({LETTER}|{DIGIT})*
 "true"                 { yylval.boolean = 1; return BOOLEAN; }
 "false"                { yylval.boolean = 0; return BOOLEAN; }
 
+"int"                  { return INT; }
+"double"               { return DOUBLE; }
+"bool"                 { return BOOLEAN_T; }
+
 "typeconst"            { return TYPECONST; }
 "const"                { return CONST; }
 

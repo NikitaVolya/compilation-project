@@ -55,7 +55,9 @@ typedef struct Env {
 
 Value copy_value(Value *v);
 void value_int_to_double(Value *v);
+void value_double_to_int(Value *v);
 void value_boolean_to_int(Value *v);
+void value_int_to_boolean(Value *v);
 void value_list_i_to_list_d(Value *v);
 
 Env* create_env(Env *parent);

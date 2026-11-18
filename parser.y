@@ -36,6 +36,7 @@ extern int token_column;
     double decimal;
     int boolean;
     struct ASTNode *ast;
+    struct Type *id_type;
 }
 
 
@@ -49,6 +50,7 @@ extern int token_column;
 
 %token QUIT SYMBOLS DELETE
 
+%token INT BOOLEAN_T DOUBLE
 %token PLUS MINUS DEVIDE MULT POW LIST SUM
 %token AND OR NOT
 %token ASSIGNE
@@ -59,6 +61,7 @@ extern int token_column;
 
 %type <ast> program instr assigne_t
 %type <ast> expr factor arg_list
+%type <id_type> type_n
 %type <str> basic_op bin_op
 
 %start program
@@ -103,18 +106,33 @@ instr
     ;
 
 assigne_t
-    : TYPECONST ID ASSIGNE expr             {
-        $$ = makeAssign($2, $4, TYPECONST_SYM);
+    : TYPECONST type_n ID ASSIGNE expr      {
+        $$ = makeAssign($3, $5, TYPECONST_SYM, $2);
         $$->row = yylineno;
         $$->col = token_column;
     }
-    | CONST ID ASSIGNE expr                 { 
-        $$ = makeAssign($2, $4, CONST_SYM);
+    | TYPECONST ID ASSIGNE expr      {
+        $$ = makeAssign($2, $4, TYPECONST_SYM, type_void);
+        $$->row = yylineno;
+        $$->col = token_column;
+    }
+    | CONST type_n ID ASSIGNE expr          { 
+        $$ = makeAssign($3, $5, CONST_SYM, $2);
+        $$->row = yylineno;
+        $$->col = token_column;
+    }
+    | CONST ID ASSIGNE expr          { 
+        $$ = makeAssign($2, $4, CONST_SYM, type_void);
+        $$->row = yylineno;
+        $$->col = token_column;
+    }
+    | type_n ID ASSIGNE expr                { 
+        $$ = makeAssign($2, $4, DEFAULT_SYM, $1);
         $$->row = yylineno;
         $$->col = token_column;
     }
     | ID ASSIGNE expr                       { 
-        $$ = makeAssign($1, $3, DEFAULT_SYM);
+        $$ = makeAssign($1, $3, DEFAULT_SYM, type_void);
         $$->row = yylineno;
         $$->col = token_column;
     }
@@ -128,6 +146,12 @@ assigne_t
         freeAST($4);
         YYERROR;
     }
+    ;
+
+type_n
+    : INT                                   { $$ = type_int; }
+    | BOOLEAN_T                             { $$ = type_boolean; }
+    | DOUBLE                                { $$ = type_double; }
     ;
 
 expr

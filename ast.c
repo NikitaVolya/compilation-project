@@ -99,12 +99,13 @@ ASTNode *makeBinOp(const char *op, ASTNode *g, ASTNode *d) {
 }
 
 /** @brief Creates an assignment node. */
-ASTNode *makeAssign(const char *id, ASTNode *e, SymFormat format) {
+ASTNode *makeAssign(const char *id, ASTNode *e, SymFormat format, Type *type) {
     ASTNode *r = newNode(NODE_ASSIGN);
     r->data.assign.id = dupstr(id);
     r->data.assign.alias = -1;
     r->data.assign.e = e;
     r->data.assign.format = format;
+    r->data.assign.type = type;
     return r;
 }
 

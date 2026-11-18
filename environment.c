@@ -84,8 +84,22 @@ void value_int_to_double(Value *v) {
     v->data.d = (double) value_i;
 }
 
+void value_double_to_int(Value *v) {
+    double value_d;
+
+    value_d = v->data.d;
+    v->kind = VAL_INT;
+    v->data.i = (int) value_d;
+}
+
 void value_boolean_to_int(Value *v) {
     v->kind = VAL_INT;
+    v->data.boolean = (v->data.i ? 1 : 0);
+}
+
+void value_int_to_boolean(Value *v) {
+    v->kind = VAL_BOOLEAN;
+    v->data.i = v->data.boolean;
 }
 
 void value_list_i_to_list_d(Value *v) {

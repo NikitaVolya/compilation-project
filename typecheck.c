@@ -412,16 +412,38 @@ Type* typecheck_assign(ASTNode *a, SymTable *cur) {
     SymFormat format = a->data.assign.format;
     TABLE_INSERT_RESULT res;
     SymEntry *entry;
-    Type *rep;
+    Type *rep, *assigne_type;
 
     typecheck(e, cur);
 
-    if (type_equal(e->type, type_error) || type_equal(e->type, type_void)) {
+    assigne_type = e->type;
+    if (!type_equal(a->data.assign.type, type_void)) {
+        assigne_type = a->data.assign.type;
+    }
+
+    if      (!type_equal(a->data.assign.type, type_void) && 
+             !type_compatible(a->data.assign.type, e->type)) {
+        rep = type_error;
+
+        report_error(
+            ERROR_SEMANTIC,
+            a->row,
+            a->col,
+            "Impossible de convertir la variable de type '%s' dans '%s'",
+            type_to_string(e->type),
+            type_to_string(a->data.assign.type)
+        );
+    }
+    else if (type_equal(e->type, type_error) || type_equal(e->type, type_void)) {
         rep = type_error;
     } else {
         rep = type_void;
 
-        res = insert_symbol(cur, id, format, e->type);
+        entry = local_lookup_symbol(cur, id);
+        if (entry != NULL)
+            format = entry->format;
+
+        res = insert_symbol(cur, id, format, assigne_type);
         entry = local_lookup_symbol(cur, id);
 
         switch (res) {

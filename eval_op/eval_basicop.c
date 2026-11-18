@@ -104,6 +104,9 @@ static void eval_basicop_minus(ASTNode *a, Env *env) {
         rep_i = c->value.data.i;
         c = c->next;
 
+        if (c == NULL)
+            rep_i = -rep_i;
+
         while (c != NULL) {
             rep_i -= c->value.data.i;
             c = c->next;
@@ -118,6 +121,9 @@ static void eval_basicop_minus(ASTNode *a, Env *env) {
         else if (c->value.kind == VAL_DOUBLE)
             rep_d = c->value.data.d;
         c = c->next;
+
+        if (c == NULL)
+            rep_d = -rep_d;
 
         while (c != NULL) {
 
