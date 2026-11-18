@@ -125,11 +125,36 @@ void eval_binop(ASTNode *a, Env *env) {
         }
     } else if (!strcmp(op, "/")) {
         if (type_equal(l->type, type_int)) {
-            a->value.kind = VAL_INT;
-            a->value.data.i = l->value.data.i / r->value.data.i;
+
+            if (r->value.data.i != 0) {
+                a->value.kind = VAL_INT;
+                a->value.data.i = l->value.data.i / r->value.data.i;
+            } else {
+                report_error(
+                    ERROR_SEMANTIC,
+                    a->row,
+                    a->col,
+                    "Division par zéro"
+                );
+                a->value.kind = VAL_INT;
+                a->value.data.i = 0;
+            }
+
         } else if (type_equal(l->type, type_double)) {
-            a->value.kind = VAL_DOUBLE;
-            a->value.data.d = l->value.data.d / r->value.data.d;
+
+            if (r->value.data.d != 0) {
+                a->value.kind = VAL_DOUBLE;
+                a->value.data.d = l->value.data.d / r->value.data.d;
+            } else {
+                report_error(
+                    ERROR_SEMANTIC,
+                    a->row,
+                    a->col,
+                    "Division par zéro"
+                );
+                a->value.kind = VAL_DOUBLE;
+                a->value.data.d = 0;
+            }
         }
     }
     

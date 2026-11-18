@@ -72,7 +72,6 @@ program
         typecheck(root, root_table);
         if (!type_equal(root->type, type_error)) {
             eval(root, root_env);
-            afficheAST(root);
             result_output(root, root_env);
         }
         freeAST(root);

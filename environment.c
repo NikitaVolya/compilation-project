@@ -21,6 +21,7 @@ void free_variable(Variable *var) {
     switch (var->value.kind) {
         case VAL_LIST_INT:
         case VAL_LIST_BOOLEAN:
+        case VAL_LIST_DOUBLE:
             free(var->value.data.list.elements);
             break;
         default:
@@ -156,6 +157,10 @@ void env_set(Env *env, int alias, Value v) {
     }
 
     if (c != NULL) {
+        if (c->value.kind == VAL_LIST_BOOLEAN ||
+            c->value.kind == VAL_LIST_INT ||
+            c->value.kind == VAL_LIST_DOUBLE)
+            free(c->value.data.list.elements);
         c->value = v;
     }
 }

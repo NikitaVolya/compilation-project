@@ -4,6 +4,8 @@
 #include "eval_op/eval_basicop.h"
 #include "eval_op/eval_binop.h"
 #include "eval_op/eval_sysfunc.h"
+#include "eval_op/eval_id.h"
+#include "eval_op/eval_assigne.h"
 
 void eval(ASTNode *a, Env *env) {
 
@@ -17,6 +19,8 @@ void eval(ASTNode *a, Env *env) {
         case NODE_BASICOP: eval_basicop(a, env); break;
         case NODE_SYSFUNC: eval_sysfunc(a, env); break;
         case NODE_BINOP:   eval_binop(a, env);   break;
+        case NODE_ID:      eval_id(a, env);      break;
+        case NODE_ASSIGN:  eval_assigne(a, env); break;
 
         default:
             break;
