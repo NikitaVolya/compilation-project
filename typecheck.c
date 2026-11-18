@@ -19,6 +19,12 @@ int is_list(Type *type) {
            type_equal(type, type_list_boolean);
 }
 
+/** @brief Checks whether a type is a numeric list. */
+int is_num_list(Type *type) {
+    return type_equal(type, type_list_int) || 
+           type_equal(type, type_list_double);
+}
+
 /** @brief Checks whether an operator tests equality (==, !=). */
 int is_equal_operation(const char *op) {
     return !strcmp(op, "==") || !strcmp(op, "!=");
@@ -317,6 +323,8 @@ Type* typecheck_binop(ASTNode *a, SymTable *cur) {
             rep = type_boolean;
         } else if (is_num(l->type) && is_num(r->type)) {
             rep = type_boolean;
+        } else if (is_num_list(l->type) && is_num_list(r->type)) {
+            rep = type_boolean;
         } else {
             rep = type_error;
 
@@ -334,6 +342,19 @@ Type* typecheck_binop(ASTNode *a, SymTable *cur) {
 
         if (type_equal(l->type, type_error) || type_equal(r->type, type_error)) {
             rep = type_error;
+        } else if (type_equal(l->type, type_boolean) || type_equal(r->type, type_boolean)) {
+            rep = type_error;
+
+             report_error(
+                ERROR_SEMANTIC,
+                a->row,
+                a->col,
+                "L'opérateur relationnel '%s' ne prend pas en charge "
+                "les booleans (types reçus : %s et %s)",
+                op,
+                type_to_string(l->type),
+                type_to_string(r->type)
+            );
         } else if (is_list(l->type) || is_list(r->type)) {
             rep = type_error;
 

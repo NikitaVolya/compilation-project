@@ -10,6 +10,24 @@
 #include "errors.h"
 
 
+/** @brief Checks whether an operator is logical (and, or). */
+int is_logic_operator(const char *op);
+
+/** @brief Checks whether a type is numeric (int or double). */
+int is_num(Type *type);
+
+/** @brief Checks whether a type is a typed list. */
+int is_list(Type *type);
+
+/** @brief Checks whether a type is a numeric list. */
+int is_num_list(Type *type);
+
+/** @brief Checks whether an operator tests equality (==, !=). */
+int is_equal_operation(const char *op);
+
+/** @brief Checks whether an operator is relational (<, <=, >, >=). */
+int is_relation_operation(const char *op);
+
 
 /**
  * @brief Performs semantic type checking on an AST node.

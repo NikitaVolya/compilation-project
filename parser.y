@@ -71,8 +71,8 @@ program
         ASTNode *root = $1;
         typecheck(root, root_table);
         if (!type_equal(root->type, type_error)) {
-            afficheAST(root);
             eval(root, root_env);
+            afficheAST(root);
             result_output(root, root_env);
         }
         freeAST(root);
