@@ -1,6 +1,7 @@
 /.history
-*.o
-parser
-parser.tab.c
-parser.tab.h
-lexer.c
+src/*.o
+src/eval_op/*.o
+src/my-list
+src/parser.tab.c
+src/parser.tab.h
+src/lexer.c
