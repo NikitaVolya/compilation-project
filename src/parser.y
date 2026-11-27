@@ -280,7 +280,7 @@ static int parse_arguments(int argc, char **argv) {
 
     int opt;
 
-    coercion_mode = MODE_COERCITIF;
+    coercion_mode = MODE_NON_COERCITIF;
 
     while ((opt = getopt_long(argc, argv, "cnh", long_options, NULL)) != -1) {
         switch (opt) {
