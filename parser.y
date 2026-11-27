@@ -8,6 +8,7 @@
 #include "typecheck.h"
 #include "eval.h"
 #include "errors.h"
+#include "print.h"
 
 typedef struct yy_buffer_state *YY_BUFFER_STATE;
 
@@ -80,13 +81,17 @@ program
         freeAST(root);
     }
     | SYMBOLS NEWLINE                       {
-        print_sym_table(root_table);
+        print_table(root_table, root_env);
     }
     | DELETE ID NEWLINE                     {
         const char *id_name = $2;
-        if (remove_symbol(root_table, id_name)) {
-            printf("Error while removing \"%s\"\n", id_name);
+        SymEntry *entry = lookup_symbol(root_table, id_name);
+
+        if (entry == NULL) {
+            printf("Symbole not found \"%s\"\n", id_name);
         } else {
+            env_remove(root_env, entry->alias);
+            remove_symbol(root_table, id_name);
             printf("Removed %s\n", id_name);
         }
         
@@ -182,7 +187,6 @@ basic_op
     : PLUS                                  { $$ = "+"; }
     | MINUS                                 { $$ = "-"; }
     | MULT                                  { $$ = "*"; }
-    | SUM                                   { $$ = "sum"; }
     | AND                                   { $$ = "and"; }
     | OR                                    { $$ = "or"; }
     ;

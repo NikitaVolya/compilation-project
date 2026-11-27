@@ -67,5 +67,6 @@ void env_declare(Env *env, int alias, Value v);
 Value* env_lookup(Env *env, int alias);
 
 void env_set(Env *env, int alias, Value v);
+void env_remove(Env *env, int alias);
 
 #endif /* ENVIRONMENT_H */

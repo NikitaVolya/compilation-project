@@ -11,6 +11,7 @@ TARGET  = parser
 SRC = parser.tab.c lexer.c \
       ast.c sym_table.c types.c typecheck.c \
       errors.c environment.c eval.c \
+	  print.c \
       $(wildcard eval_op/*.c)
 
 OBJS = $(SRC:.c=.o)
@@ -29,7 +30,10 @@ lexer.c: lexer.l parser.tab.h errors.h
 	$(FLEX) -o lexer.c lexer.l
 
 parser.tab.o: parser.tab.h
+
 lexer.o: parser.tab.h
+
+print.o: sym_table.h environment.h 
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@

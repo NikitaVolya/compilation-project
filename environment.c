@@ -178,3 +178,34 @@ void env_set(Env *env, int alias, Value v) {
         c->value = v;
     }
 }
+
+void env_remove(Env *env, int alias) {
+    Variable *to_remove, *c;
+
+    if (env->variables->alias == alias) {
+        to_remove = env->variables;
+
+        env->variables = to_remove->next;
+        to_remove->next = NULL;
+    } else {
+        to_remove = NULL;
+        c = env->variables;
+
+        while (c != NULL && to_remove == NULL) {
+            if (c->next != NULL &&
+                c->next->alias == alias) {
+                to_remove = c->next;
+            } else {
+                c = c->next;
+            }
+        }
+        
+        if (to_remove != NULL) {
+            c->next = to_remove->next;
+            to_remove->next = NULL;
+        }
+    }
+
+    if (to_remove != NULL)
+        free_variable(to_remove);
+}

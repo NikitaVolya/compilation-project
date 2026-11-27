@@ -7,10 +7,6 @@
 #include <string.h>
 #include "types.h"
 
-#define ID_HEADER "Identifiant"
-#define FORMAT_HEADER "Format"
-#define ALIAS_HEADER "Alias"
-#define TYPE_HEADER "Type"
 
 /** @brief Maximum number of symbols per table. */
 #define TABLE_SIZE 211
@@ -119,9 +115,6 @@ int remove_symbol(SymTable *t, const char* name);
  */
 const char* sym_format_to_string(SymFormat format);
 
-/**
- * @brief Prints the current table as a formatted ASCII table.
- */
-void print_sym_table(SymTable* t);
+
 
 #endif /* SYM_TAB_H */

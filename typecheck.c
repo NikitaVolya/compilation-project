@@ -91,8 +91,11 @@ Type* typecheck_sysfunc(ASTNode *a, SymTable *cur) {
         
         if (type_equal(arg->type, type_error)) {
             rep = type_error;
-        } else if (is_list(arg->type)) {
-            rep = arg->data.list.elements->type;
+        } else if (type_equal(arg->type, type_list_boolean) ||
+                   type_equal(arg->type, type_list_int)) {
+            rep = type_int;
+        } else if (type_equal(arg->type, type_list_double)) {
+            rep = type_double;
         } else {
             rep = type_error;
 
@@ -440,8 +443,12 @@ Type* typecheck_assign(ASTNode *a, SymTable *cur) {
         rep = type_void;
 
         entry = local_lookup_symbol(cur, id);
-        if (entry != NULL)
-            format = entry->format;
+        if (entry != NULL) {
+            if (format == DEFAULT_SYM)
+                format = entry->format;
+            else if (entry->format == DEFAULT_SYM)
+                format = a->data.assign.format;
+        }
 
         res = insert_symbol(cur, id, format, assigne_type);
         entry = local_lookup_symbol(cur, id);

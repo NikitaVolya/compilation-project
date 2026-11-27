@@ -231,7 +231,5 @@ void eval_basicop(ASTNode *a, Env *env) {
         eval_basicop_and(a, env);
     } else if (!strcmp(a->data.basicop.op, "or")) {
         eval_basicop_or(a, env);
-    } else if (!strcmp(a->data.basicop.op, "sum")) {
-        // TO DO
     }
 }
